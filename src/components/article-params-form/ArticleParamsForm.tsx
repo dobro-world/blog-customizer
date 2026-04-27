@@ -3,6 +3,7 @@ import { Button } from 'src/ui/button';
 
 import styles from './ArticleParamsForm.module.scss';
 import {
+	ArticleStateType,
 	backgroundColors,
 	contentWidthArr,
 	defaultArticleState,
@@ -17,24 +18,24 @@ import { RadioGroup } from 'src/ui/radio-group';
 import { Separator } from 'src/ui/separator';
 
 type ArticleParamsFormProps = {
-	articleState: typeof defaultArticleState;
-	onApply: (newState: typeof defaultArticleState) => void;
+	articleState: ArticleStateType;
+	onApply: (newState: ArticleStateType) => void;
 };
 
 export const ArticleParamsForm = ({
 	articleState,
 	onApply,
 }: ArticleParamsFormProps) => {
-	const [formState, setFormState] = useState(articleState);
-	const [isOpen, setIsOpen] = useState(false);
+	const [formArticleSettings, setFormArticleSettings] = useState(articleState);
+	const [isParamPanelOpen, setIsParamPanelOpen] = useState(false);
 
 	const asideRef = useRef<HTMLElement | null>(null);
-	useEffect(() => {
-		const handleClick = (e: MouseEvent) => {
-			if (!isOpen) return;
 
+	useEffect(() => {
+		if (!isParamPanelOpen) return;
+		const handleClick = (e: MouseEvent) => {
 			if (asideRef.current && !asideRef.current.contains(e.target as Node)) {
-				setIsOpen(false);
+				setIsParamPanelOpen(false);
 			}
 		};
 
@@ -43,74 +44,89 @@ export const ArticleParamsForm = ({
 		return () => {
 			document.removeEventListener('mousedown', handleClick);
 		};
-	}, [isOpen]);
+	}, [isParamPanelOpen]);
 
 	const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
 		e.preventDefault();
-		onApply(formState);
+		onApply(formArticleSettings);
 	};
 
-	const handleReset = (e: React.FormEvent<HTMLFormElement>) => {
-		e.preventDefault();
-		setFormState(defaultArticleState);
+	const handleReset = () => {
+		setFormArticleSettings(defaultArticleState);
 		onApply(defaultArticleState);
 	};
 
 	return (
 		<>
-			<div onClick={(e) => e.stopPropagation()}>
-				<ArrowButton
-					isOpen={isOpen}
-					onClick={() => setIsOpen((prev) => !prev)}
-				/>
-			</div>
+			<ArrowButton
+				isOpen={isParamPanelOpen}
+				onClick={() => setIsParamPanelOpen((prev) => !prev)}
+			/>
 			<aside
-				className={clsx(styles.container, { [styles.container_open]: isOpen })}
+				className={clsx(styles.container, {
+					[styles.container_open]: isParamPanelOpen,
+				})}
 				ref={asideRef}>
 				<form
 					className={styles.form}
 					onSubmit={handleSubmit}
 					onReset={handleReset}>
+					<h2 className={styles.title}>Задайте параметры</h2>
 					<Select
 						title='Шрифт'
-						selected={formState.fontFamilyOption}
+						selected={formArticleSettings.fontFamilyOption}
 						options={fontFamilyOptions}
 						onChange={(option) => {
-							setFormState({ ...formState, fontFamilyOption: option });
+							setFormArticleSettings({
+								...formArticleSettings,
+								fontFamilyOption: option,
+							});
 						}}
 					/>
 					<RadioGroup
 						title='Размер шрифта'
 						name='fontSize'
-						selected={formState.fontSizeOption}
+						selected={formArticleSettings.fontSizeOption}
 						options={fontSizeOptions}
 						onChange={(option) => {
-							setFormState({ ...formState, fontSizeOption: option });
+							setFormArticleSettings({
+								...formArticleSettings,
+								fontSizeOption: option,
+							});
 						}}
 					/>
 					<Select
 						title='Цвет шрифта'
-						selected={formState.fontColor}
+						selected={formArticleSettings.fontColor}
 						options={fontColors}
 						onChange={(option) => {
-							setFormState({ ...formState, fontColor: option });
+							setFormArticleSettings({
+								...formArticleSettings,
+								fontColor: option,
+							});
 						}}
 					/>
 					<Separator />
 					<Select
 						title='Цвет фона'
-						selected={formState.backgroundColor}
+						selected={formArticleSettings.backgroundColor}
 						options={backgroundColors}
 						onChange={(option) => {
-							setFormState({ ...formState, backgroundColor: option });
+							setFormArticleSettings({
+								...formArticleSettings,
+								backgroundColor: option,
+							});
 						}}
 					/>
 					<Select
 						title='Ширина контента'
-						selected={formState.contentWidth}
+						selected={formArticleSettings.contentWidth}
 						options={contentWidthArr}
 						onChange={(option) => {
-							setFormState({ ...formState, contentWidth: option });
+							setFormArticleSettings({
+								...formArticleSettings,
+								contentWidth: option,
+							});
 						}}
 					/>
 					<div className={styles.bottomContainer}>
